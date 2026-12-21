@@ -4,9 +4,65 @@ import json
 import shutil
 import site
 import subprocess
+import tomllib
+from importlib.metadata import distribution, distributions
 from pathlib import Path
 
 # %%
+
+
+def read_pyproject():
+    """
+    Reads project metadata from pyproject.toml file if it exists
+    """
+    pyproject_path = Path("pyproject.toml")
+
+    if not pyproject_path.exists():
+        return {}
+
+    with open(pyproject_path, "rb") as f:
+        return tomllib.load(f)
+
+
+def get_deps_pyproject():
+    """
+    Read dependencies from pyproject using read_pyproject
+    """
+    config = read_pyproject()
+    dependencies = config.get("project", {}).get("dependencies", [])
+    return dependencies
+
+
+def get_installed_packages() -> list:
+    """
+    Read installed packages using importlib
+    """
+    packages = []
+
+    for dist in distributions():
+        packages.append({"name": dist.metadata["Name"], "version": dist.version})
+    return packages
+
+
+def get_distribution_package(package_name):
+    try:
+        dist = distribution(package_name)
+    except Exception as e:
+        print(f"Unexpected error: {e}")
+        raise
+
+    files = dist.files
+
+    if files is None:
+        return
+
+    total_size = 0
+
+    for file in files:
+        path = dist.locate_file(file)
+
+        if path.is_file():
+            total_size += path.stat().st_size
 
 
 def get_package_size(package_path: Path) -> float:
