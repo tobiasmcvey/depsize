@@ -32,19 +32,23 @@ IMPORT_PROJECT := "depsize"
     uv pip compile pyproject.toml -o requirements/main.txt # main deps only
     uv pip compile --group dev -o requirements/dev.txt # dev 
 
-# check for type errors
+# check for type errors with ruff
 @check:
     ruff check
 
-# format code
+# check code complexity with complexipy
+@complexity:
+    complexipy .
+
+# format code with ruff
 @format:
     ruff format
 
-# test package can be imported
+# test package can be imported with uv
 @package-test:
     uv run --with {{PYPI_PROJECT}} --no-project -- python -c "import {{IMPORT_PROJECT}}"
 
-# build package
+# build package with uv
 @build: check format package-test
 	rm -rf dist/; \
 	uv build

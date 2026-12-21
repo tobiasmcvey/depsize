@@ -49,10 +49,11 @@ def list_installed_packages_sizes(package_names=None):
     for site_package in site_packages_paths:
         site_package_path = Path(site_package)
         if site_package_path.exists():
-            for package in site_package_path.iterdir():
-                if package.is_dir() or package.suffix in {".py.egg-info", ".dist-info"}:
-                    size = get_package_size(package)
-                    package_sizes[package.name] = size
+            continue
+        for package in site_package_path.iterdir():
+            if package.is_dir() or package.suffix in {".py.egg-info", ".dist-info"}:
+                size = get_package_size(package)
+                package_sizes[package.name] = size
 
     if package_names is not None:
         package_names = {name.lower() for name in package_names}
